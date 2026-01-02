@@ -1,0 +1,139 @@
+\chapter{Conclusão}
+
+Este capítulo apresenta as conclusões do trabalho realizado, incluindo uma análise dos objetivos alcançados, as principais dificuldades encontradas e uma reflexão crítica sobre a solução desenvolvida.
+
+\section{Objetivos Alcançados}
+
+O trabalho prático proposto tinha como objetivo o desenvolvimento de uma plataforma completa para listagem e venda de colecionáveis. Analisando os requisitos especificados no enunciado, podemos concluir que:
+
+\subsection{Aplicação de Gestão de Loja}
+
+\begin{itemize}
+    \item[$\checkmark$] Desenvolvida utilizando Blazor Web Server;
+    \item[$\checkmark$] Implementada gestão completa de produtos (CRUD, ativação, preços);
+    \item[$\checkmark$] Implementada gestão de categorias com suporte a hierarquias;
+    \item[$\checkmark$] Implementada gestão de modos de entrega;
+    \item[$\checkmark$] Implementada gestão de encomendas com fluxo de estados;
+    \item[$\checkmark$] Implementada gestão de utilizadores com diferentes perfis;
+    \item[$\checkmark$] Utilização do Identity Framework para autenticação.
+\end{itemize}
+
+\subsection{API RESTful}
+
+\begin{itemize}
+    \item[$\checkmark$] Desenvolvida com ASP.NET Core Web API;
+    \item[$\checkmark$] Implementada autenticação JWT;
+    \item[$\checkmark$] Documentação com Swagger;
+    \item[$\checkmark$] Endpoints para todas as operações necessárias do Frontend;
+    \item[$\checkmark$] Padrão Repository implementado.
+\end{itemize}
+
+\subsection{Aplicação Frontend MAUI}
+
+\begin{itemize}
+    \item[$\checkmark$] Desenvolvida utilizando MAUI Blazor Hybrid;
+    \item[$\checkmark$] Suporte para Windows, Android, iOS, macOS e Tizen;
+    \item[$\checkmark$] Utilização de Razor Class Library para componentes partilhados;
+    \item[$\checkmark$] Interface seguindo o template especificado;
+    \item[$\checkmark$] Navegação por categorias através de sliders;
+    \item[$\checkmark$] Carrinho de compras funcional;
+    \item[$\checkmark$] Registo e autenticação de utilizadores.
+\end{itemize}
+
+\subsection{Aplicação Frontend Web (StoreHost)}
+
+\begin{itemize}
+    \item[$\checkmark$] Desenvolvida utilizando Blazor Server;
+    \item[$\checkmark$] Acesso à loja pública via browser;
+    \item[$\checkmark$] Reutilização dos componentes da RCL;
+    \item[$\checkmark$] Mesma interface e funcionalidades que a versão MAUI;
+    \item[$\checkmark$] Código único partilhado através da Razor Class Library.
+\end{itemize}
+
+\section{Dificuldades Encontradas}
+
+Durante o desenvolvimento do projeto, foram encontradas algumas dificuldades:
+
+\subsection{Blazor Hybrid e MAUI}
+
+A combinação de Blazor com MAUI apresentou alguns desafios, nomeadamente:
+\begin{itemize}
+    \item Configuração inicial do ambiente de desenvolvimento para múltiplas plataformas;
+    \item Diferenças subtis no comportamento entre a versão Web e as aplicações nativas;
+    \item Gestão de dependências entre os diferentes projetos da solução.
+\end{itemize}
+
+\subsection{Autenticação JWT}
+
+A implementação da autenticação JWT em conjunto com o Identity Framework exigiu um estudo aprofundado:
+\begin{itemize}
+    \item Compreensão do fluxo de tokens e refresh tokens;
+    \item Gestão do estado de autenticação no Blazor;
+    \item Sincronização entre a autenticação da API e o estado da aplicação cliente.
+\end{itemize}
+
+\subsection{Dev Tunnels}
+
+A utilização de Dev Tunnels para comunicação entre a aplicação MAUI e a API local apresentou alguns problemas:
+\begin{itemize}
+    \item Instabilidade ocasional da conexão;
+    \item Necessidade de reconfiguração frequente durante o desenvolvimento.
+\end{itemize}
+
+\subsection{Partilha de Código (RCL)}
+
+A criação de uma biblioteca de componentes partilhada exigiu:
+\begin{itemize}
+    \item Planeamento cuidadoso das dependências;
+    \item Abstração adequada para funcionar em diferentes contextos (Web vs MAUI).
+\end{itemize}
+
+\section{Como as Dificuldades Foram Superadas}
+
+\begin{itemize}
+    \item \textbf{Documentação oficial}: Consulta extensiva da documentação da Microsoft para Blazor e MAUI;
+    \item \textbf{Trabalho nas aulas}: Aplicação dos conhecimentos adquiridos nas aulas laboratoriais;
+    \item \textbf{Testes incrementais}: Desenvolvimento e teste de funcionalidades de forma incremental;
+    \item \textbf{Debugging}: Utilização extensiva das ferramentas de debug do Visual Studio.
+\end{itemize}
+
+\section{Análise Crítica}
+
+\subsection{Pontos Fortes}
+
+\begin{itemize}
+    \item \textbf{Arquitetura modular}: A separação em múltiplos projetos facilita a manutenção e evolução;
+    \item \textbf{Reutilização de código}: A RCL permite partilhar componentes entre aplicações;
+    \item \textbf{Regras de negócio claras}: As regras foram bem definidas e implementadas consistentemente;
+    \item \textbf{Integridade de dados}: As restrições implementadas garantem consistência da base de dados.
+\end{itemize}
+
+\subsection{Pontos a Melhorar}
+
+\begin{itemize}
+    \item \textbf{Cobertura de testes}: Não foram implementados testes unitários ou de integração;
+    \item \textbf{Tratamento de erros}: Poderia ser mais robusto em alguns cenários;
+    \item \textbf{Interface gráfica}: Algumas melhorias de UX poderiam ser implementadas;
+    \item \textbf{Performance}: Algumas queries poderiam ser otimizadas para grandes volumes de dados.
+\end{itemize}
+
+\section{Trabalho Futuro}
+
+Caso o projeto fosse continuado, seriam consideradas as seguintes melhorias:
+
+\begin{itemize}
+    \item Implementação de sistema de notificações em tempo real;
+    \item Integração com sistemas de pagamento reais;
+    \item Sistema de avaliações e comentários de produtos;
+    \item Dashboard com estatísticas e relatórios para administradores;
+    \item Sistema de mensagens entre clientes e fornecedores;
+    \item Implementação de testes automatizados.
+\end{itemize}
+
+\section{Considerações Finais}
+
+O trabalho prático permitiu consolidar os conhecimentos adquiridos na unidade curricular de Programação Web, nomeadamente no que diz respeito ao desenvolvimento de aplicações web utilizando as tecnologias .NET 8 e Blazor.
+
+A complexidade do projeto, envolvendo três aplicações interligadas e múltiplas plataformas de execução, proporcionou uma experiência próxima do desenvolvimento de software real, onde é necessário tomar decisões arquiteturais e gerir a integração entre diferentes componentes.
+
+O objetivo principal do trabalho - criar uma ``prova de conceito'' de uma plataforma de venda de colecionáveis - foi alcançado, demonstrando a viabilidade técnica da solução proposta.

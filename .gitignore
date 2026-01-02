@@ -1,0 +1,26 @@
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.maf
+*.mtc
+*.mtc0
+*.mtc1
+*.mtc2
+*.mtc3
+*.mtc4
+*.mtc5
+*.mtc6
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.pdf
+
+# Editor files
+*.swp
+*~

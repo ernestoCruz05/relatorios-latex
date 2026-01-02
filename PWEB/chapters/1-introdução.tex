@@ -1,0 +1,53 @@
+\chapter{Introdução}
+
+\section{Contexto}
+
+No âmbito da unidade curricular de Programação Web, do 1º Semestre do Ano Letivo 2025/2026, foi proposto o desenvolvimento de um trabalho prático em grupo de dois alunos. O trabalho consiste na criação de uma plataforma designada por \textbf{MyCOLL}, uma aplicação destinada à listagem e venda de peças de colecionáveis, tais como moedas, selos, carteiras de fósforos, pacotes de açúcar e outros artigos de coleção, sejam novos ou usados, bem como complementos associados.
+
+A plataforma MyCOLL funciona como um intermediário entre fornecedores (proprietários dos colecionáveis) e clientes (compradores), onde a empresa proprietária da plataforma ganha uma percentagem sobre cada venda realizada. Este modelo de negócio exige uma gestão cuidadosa de utilizadores, produtos, categorias e encomendas.
+
+\section{Objetivos}
+
+O trabalho prático tem como objetivos principais:
+
+\begin{itemize}
+    \item Desenvolver uma \textbf{aplicação frontend pública para Web} utilizando Blazor Server (MyCOLL.StoreHost), acessível através de qualquer browser;
+    \item Desenvolver uma \textbf{aplicação frontend pública para dispositivos nativos} utilizando MAUI Blazor Hybrid (MyCOLL.Frontend), capaz de executar em Windows, Android, iOS, macOS e Tizen;
+    \item Desenvolver uma \textbf{aplicação de Gestão de Loja} utilizando Blazor Web Server, destinada exclusivamente a administradores e gestores da plataforma;
+    \item Desenvolver uma \textbf{API RESTful} que serve de ponte entre as aplicações frontend e a base de dados, utilizando autenticação JWT em complemento ao Identity Framework;
+    \item Criar uma \textbf{Razor Class Library (RCL)} com componentes partilhados entre as aplicações frontend, garantindo código único para Web e dispositivos nativos;
+    \item Utilizar uma \textbf{base de dados única} (SQL Server LocalDB) partilhada por todas as aplicações;
+    \item Implementar um sistema completo de \textbf{autenticação e autorização} utilizando o .NET 8 Identity Framework;
+    \item Definir e implementar \textbf{regras de negócio} adequadas ao domínio do problema.
+\end{itemize}
+
+\section{Tecnologias Utilizadas}
+
+O desenvolvimento do projeto foi realizado com recurso às seguintes tecnologias:
+
+\begin{itemize}
+    \item \textbf{.NET 8} - Framework de desenvolvimento;
+    \item \textbf{Blazor Web} - Para a aplicação de Gestão de Loja;
+    \item \textbf{Blazor Hybrid + MAUI} - Para a aplicação Frontend multiplataforma;
+    \item \textbf{Razor Class Library (RCL)} - Para partilha de componentes UI entre aplicações;
+    \item \textbf{C\# 12} - Linguagem de programação;
+    \item \textbf{Entity Framework Core 8} - ORM para acesso à base de dados;
+    \item \textbf{Identity Framework} - Sistema de autenticação e autorização;
+    \item \textbf{JWT (JSON Web Tokens)} - Autenticação na API;
+    \item \textbf{SQL Server LocalDB} - Sistema de gestão de base de dados;
+    \item \textbf{Swagger/OpenAPI} - Documentação e testes da API;
+    \item \textbf{Visual Studio 2022} - Ambiente de desenvolvimento integrado.
+\end{itemize}
+
+\section{Estrutura do Documento}
+
+Este documento está organizado da seguinte forma:
+
+\begin{itemize}
+    \item \textbf{Capítulo 1 - Introdução:} Apresenta o contexto, objetivos e tecnologias utilizadas no projeto.
+    \item \textbf{Capítulo 2 - Arquitetura:} Descreve a arquitetura da solução e a interação entre os diferentes componentes.
+    \item \textbf{Capítulo 3 - Modelo de Dados:} Apresenta o modelo entidade-relacionamento e as entidades implementadas.
+    \item \textbf{Capítulo 4 - Regras de Negócio:} Especifica as regras de negócio consideradas no desenvolvimento.
+    \item \textbf{Capítulo 5 - Implementação:} Detalha a implementação das principais funcionalidades.
+    \item \textbf{Capítulo 6 - Conclusão:} Apresenta as conclusões, dificuldades encontradas e análise crítica.
+\end{itemize}

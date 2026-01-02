@@ -1,0 +1,95 @@
+\documentclass[12pt,oneside,a4paper]{book}
+\usepackage[portuguese]{babel}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage[dvipsnames,table,xcdraw]{xcolor}
+\usepackage{fancyhdr}   
+\usepackage{listings}
+\usepackage{csquotes}
+\usepackage[open=true]{bookmark}
+\usepackage{minitoc}
+\setcounter{minitocdepth}{2}
+\setlength{\headheight}{15.00824pt}
+\bookmarksetup{numbered}
+\pagestyle{fancy}
+\usepackage{enumitem}
+
+% Cabeçalhos e rodapés
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+\fancyhf{}
+\fancyhead[LE,RO]{\bfseries\thepage}
+\fancyhead[LO]{\bfseries\rightmark}
+\fancyhead[RE]{\bfseries\leftmark}
+
+% Pacotes úteis
+\usepackage{tabularx}
+\usepackage{pdfpages}
+\usepackage{placeins}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{acronym} 
+\usepackage{hyperref}
+
+% Bibliografia (biblatex)
+\usepackage[backend=biber,style=numeric]{biblatex}
+\addbibresource{references.bib}
+
+% Cores para listings
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+% Configuração de listings (código)
+\lstset{
+  frame=single,
+  language=bash,
+  aboveskip=3mm,
+  belowskip=3mm,
+  showstringspaces=false,
+  columns=fullflexible,
+  basicstyle={\small\ttfamily},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=3
+}
+
+% Renomear "Conteúdo" para "Índice"
+\addto\captionsportuguese{\renewcommand{\contentsname}{Índice}}
+
+% Espaçamento entre linhas
+\onehalfspacing
+
+\begin{document}
+\frontmatter
+
+% Capa (descomente se tiver um PDF de capa)
+% \includepdf{capa}
+
+% Índice
+\pdfbookmark[section]{\contentsname}{toc}
+\dominitoc
+\tableofcontents
+
+% Lista de acrónimos (descomente se necessário)
+% \include{acronyms}
+
+% Corpo principal
+\mainmatter
+\include{chapters/1-introdução}
+% Adicione mais capítulos conforme necessário:
+% \include{chapters/2-desenvolvimento}
+% \include{chapters/3-conclusão}
+
+% Bibliografia
+\printbibliography[heading=bibintoc,title={Referências}]
+
+\end{document}

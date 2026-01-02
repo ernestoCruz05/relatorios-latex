@@ -1,0 +1,296 @@
+\chapter{Implementação}
+
+Este capítulo detalha a implementação das principais funcionalidades da plataforma MyCOLL, descrevendo as três aplicações desenvolvidas.
+
+\section{Aplicação de Gestão de Loja (MyCOLL)}
+
+A aplicação de Gestão de Loja foi desenvolvida utilizando \textbf{Blazor Web Server}, permitindo aos administradores e funcionários gerir todos os aspetos da plataforma.
+
+\subsection{Estrutura do Projeto}
+
+\begin{itemize}
+    \item \texttt{Components/Pages/} - Páginas Razor da aplicação
+    \item \texttt{Components/Layout/} - Layout principal e componentes de estrutura
+    \item \texttt{Data/} - DbContext e entidades relacionadas com Identity
+    \item \texttt{Entities/} - Classes de domínio (Produto, Categoria, etc.)
+    \item \texttt{Services/} - Camada de serviços para lógica de negócio
+    \item \texttt{Migrations/} - Migrações do Entity Framework
+\end{itemize}
+
+\subsection{Funcionalidades Implementadas}
+
+\subsubsection{Gestão de Produtos}
+
+\begin{itemize}
+    \item Listagem com filtros por categoria, estado (ativo/inativo) e ordenação;
+    \item Paginação para grandes volumes de dados;
+    \item Criação e edição de produtos com upload de imagem;
+    \item Ativação/Inativação de produtos (soft delete);
+    \item Definição de preço base e margem de lucro;
+    \item Gestão de stock.
+\end{itemize}
+
+\subsubsection{Gestão de Categorias}
+
+\begin{itemize}
+    \item CRUD completo de categorias;
+    \item Suporte a hierarquia (categorias e subcategorias);
+    \item Proteção contra eliminação de categorias com produtos associados.
+\end{itemize}
+
+\subsubsection{Gestão de Modos de Entrega}
+
+\begin{itemize}
+    \item CRUD de modos de entrega;
+    \item Definição de custo e prazo estimado;
+    \item Ativação/Inativação de modos.
+\end{itemize}
+
+\subsubsection{Gestão de Encomendas}
+
+\begin{itemize}
+    \item Listagem de todas as encomendas com filtros por estado;
+    \item Visualização de detalhes da encomenda (itens, cliente, morada);
+    \item Alteração de estado (Pendente $\rightarrow$ Paga $\rightarrow$ Expedida $\rightarrow$ Entregue);
+    \item Cancelamento de encomendas com reposição de stock;
+    \item Simulação de pagamento e expedição.
+\end{itemize}
+
+\subsubsection{Gestão de Utilizadores}
+
+\begin{itemize}
+    \item Listagem de utilizadores por role;
+    \item Alteração de roles (com restrições de auto-preservação);
+    \item Bloqueio/Desbloqueio de utilizadores;
+    \item Ativação de utilizadores pendentes.
+\end{itemize}
+
+\subsection{Camada de Serviços}
+
+A aplicação utiliza o padrão Service para encapsular a lógica de negócio:
+
+\begin{lstlisting}[language={[Sharp]C},caption={Exemplo de ProdutoService}]
+public class ProdutoService
+{
+    private readonly ApplicationDbContext _context;
+    
+    public async Task<List<Produto>> GetAllAsync()
+    {
+        return await _context.Produtos
+            .Include(p => p.Categoria)
+            .Include(p => p.ModoEntrega)
+            .ToListAsync();
+    }
+    
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var produto = await _context.Produtos.FindAsync(id);
+        var temEncomendas = await _context.DetalhesEncomenda
+            .AnyAsync(d => d.ProdutoId == id);
+            
+        if (temEncomendas)
+            return false; // Nao pode apagar
+            
+        _context.Produtos.Remove(produto);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+}
+\end{lstlisting}
+
+\section{API RESTful (MyCOLL.API)}
+
+A API foi desenvolvida para servir de intermediário entre a aplicação Frontend e a base de dados, implementando autenticação JWT.
+
+\subsection{Estrutura do Projeto}
+
+\begin{itemize}
+    \item \texttt{Controllers/} - Controladores da API
+    \item \texttt{Repositories/} - Padrão Repository para acesso a dados
+    \item \texttt{DTOs/} - Data Transfer Objects
+    \item \texttt{Data/} - DbContext e configuração
+\end{itemize}
+
+\subsection{Endpoints Implementados}
+
+\subsubsection{AuthController}
+
+\begin{itemize}
+    \item \texttt{POST /api/auth/register} - Registo de novos utilizadores
+    \item \texttt{POST /api/auth/login} - Autenticação e obtenção de token JWT
+    \item \texttt{GET /api/auth/profile} - Obter perfil do utilizador autenticado
+\end{itemize}
+
+\subsubsection{CategoriaController}
+
+\begin{itemize}
+    \item \texttt{GET /api/categoria} - Listar categorias ativas
+    \item \texttt{GET /api/categoria/\{id\}} - Obter categoria por ID
+    \item \texttt{GET /api/categoria/\{id\}/subcategorias} - Listar subcategorias
+\end{itemize}
+
+\subsubsection{ProdutoController}
+
+\begin{itemize}
+    \item \texttt{GET /api/produto} - Listar produtos ativos
+    \item \texttt{GET /api/produto/\{id\}} - Obter produto por ID
+    \item \texttt{GET /api/produto/categoria/\{id\}} - Produtos por categoria
+    \item \texttt{POST /api/produto} - Criar produto (Fornecedor)
+    \item \texttt{PUT /api/produto/\{id\}} - Editar produto (Fornecedor)
+\end{itemize}
+
+\subsubsection{EncomendaController}
+
+\begin{itemize}
+    \item \texttt{POST /api/encomenda} - Criar encomenda
+    \item \texttt{GET /api/encomenda/minhas} - Listar encomendas do utilizador
+    \item \texttt{GET /api/encomenda/\{id\}} - Detalhes de uma encomenda
+\end{itemize}
+
+\subsection{Configuração JWT}
+
+\begin{lstlisting}[language={[Sharp]C},caption={Configuração JWT no Program.cs}]
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = 
+        JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = 
+        JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = 
+        new TokenValidationParameters()
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidAudience = config["Jwt:Audience"],
+        ValidIssuer = config["Jwt:Issuer"],
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(config["Jwt:Key"]!))
+    };
+});
+\end{lstlisting}
+
+\subsection{Swagger}
+
+A API inclui documentação Swagger para facilitar testes durante o desenvolvimento. A interface Swagger permite testar todos os endpoints, incluindo autenticação.
+
+\section{Aplicação Frontend MAUI (MyCOLL.Frontend)}
+
+A aplicação Frontend MAUI foi desenvolvida utilizando \textbf{MAUI Blazor Hybrid}, permitindo execução como aplicação nativa em múltiplas plataformas: Windows, Android, iOS, macOS e Tizen.
+
+\subsection{Estrutura do Projeto}
+
+\begin{itemize}
+    \item Referência à biblioteca \texttt{MyCOLL.Razor} para componentes UI
+    \item \texttt{Platforms/} - Código específico de cada plataforma (Android, iOS, Windows, etc.)
+    \item Comunicação com a API através de \texttt{HttpClient}
+\end{itemize}
+
+\subsection{Funcionalidades do Cliente}
+
+\begin{itemize}
+    \item Navegação por categorias através de sliders;
+    \item Visualização de produtos com detalhes;
+    \item Carrinho de compras persistente;
+    \item Registo e login;
+    \item Finalização de compra;
+    \item Histórico de encomendas.
+\end{itemize}
+
+\subsection{Funcionalidades do Fornecedor}
+
+\begin{itemize}
+    \item Inserção de novos produtos;
+    \item Edição dos seus produtos;
+    \item Visualização de vendas dos seus produtos.
+\end{itemize}
+
+\section{Aplicação Frontend Web (MyCOLL.StoreHost)}
+
+A aplicação StoreHost foi desenvolvida utilizando \textbf{Blazor Server}, servindo como host para a versão Web da loja pública. Esta aplicação permite o acesso à loja através de qualquer browser.
+
+\subsection{Estrutura do Projeto}
+
+\begin{itemize}
+    \item \texttt{Components/} - Componente App.razor e Layout
+    \item Referência à biblioteca \texttt{MyCOLL.Razor} para componentes UI partilhados
+    \item Registo de serviços partilhados (CartService, UserService, etc.)
+    \item Configuração do Dev Tunnel para comunicação com a API
+\end{itemize}
+
+\subsection{Configuração}
+
+O StoreHost funciona como um host que carrega os componentes da RCL:
+
+\begin{lstlisting}[language={[Sharp]C},caption={Configuração do StoreHost}]
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode()
+    .AddAdditionalAssemblies(typeof(StoreFront).Assembly);
+\end{lstlisting}
+
+Esta configuração permite que os componentes definidos na RCL (como \texttt{StoreFront}) sejam renderizados pelo StoreHost, garantindo que a mesma interface e funcionalidades estejam disponíveis tanto na Web como nas aplicações nativas.
+
+\subsection{Vantagens desta Abordagem}
+
+\begin{itemize}
+    \item \textbf{Código único}: Os componentes UI são escritos uma vez na RCL;
+    \item \textbf{Consistência}: A mesma experiência de utilizador em todas as plataformas;
+    \item \textbf{Manutenção simplificada}: Alterações na RCL refletem-se em ambos os hosts.
+\end{itemize}
+
+\section{Razor Class Library (MyCOLL.Razor)}
+
+A RCL contém componentes partilhados entre as duas aplicações frontend (StoreHost para Web e Frontend para MAUI).
+
+\subsection{Componentes Principais}
+
+\begin{itemize}
+    \item \texttt{StoreFront.razor} - Página principal com listagem de produtos
+    \item \texttt{CategorySlider.razor} - Componente de slider para navegação por categorias
+    \item \texttt{ProductCard.razor} - Cartão de apresentação de produto
+    \item \texttt{ProductDetailModal.razor} - Modal com detalhes do produto
+    \item \texttt{CartDrawer.razor} - Painel lateral do carrinho
+    \item \texttt{RusticNavbar.razor} - Barra de navegação
+\end{itemize}
+
+\subsection{Serviços Partilhados}
+
+\begin{itemize}
+    \item \texttt{CollectionApiService} - Comunicação com a API
+    \item \texttt{CartService} - Gestão do carrinho de compras
+    \item \texttt{CustomAuthStateProvider} - Gestão do estado de autenticação
+    \item \texttt{UserService} - Gestão de dados do utilizador
+\end{itemize}
+
+\subsection{Páginas da RCL}
+
+\begin{itemize}
+    \item \texttt{StoreFront.razor} - Página principal da loja
+    \item \texttt{Login.razor} - Página de autenticação
+    \item \texttt{Register.razor} - Página de registo
+    \item \texttt{MyProfile.razor} - Perfil do utilizador
+    \item \texttt{AddProduct.razor} - Adicionar produto (Fornecedor)
+    \item \texttt{MyProducts.razor} - Gestão de produtos do fornecedor
+\end{itemize}
+
+\section{Interface Gráfica}
+
+A interface gráfica foi desenvolvida seguindo o template especificado no enunciado, com os seguintes elementos:
+
+\begin{itemize}
+    \item Barra de navegação superior com logo e opções de utilizador;
+    \item Sliders horizontais para navegação por categorias e subcategorias;
+    \item Grelha de produtos com cartões visuais;
+    \item Painel lateral para carrinho de compras;
+    \item Design responsivo para diferentes tamanhos de ecrã.
+\end{itemize}
+
+A mesma interface é utilizada em todas as plataformas:
+\begin{itemize}
+    \item \textbf{Web}: Através do MyCOLL.StoreHost (Blazor Server)
+    \item \textbf{Windows/Android/iOS/macOS/Tizen}: Através do MyCOLL.Frontend (MAUI Blazor Hybrid)
+\end{itemize}
+
+Esta consistência é garantida pela utilização da Razor Class Library, onde todos os componentes visuais são definidos uma única vez.

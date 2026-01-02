@@ -1,0 +1,170 @@
+\chapter{Regras de Negócio}
+
+Este capítulo especifica as regras de negócio consideradas no desenvolvimento da plataforma MyCOLL. Estas regras foram definidas simulando os requisitos de uma empresa real que utilizaria a aplicação.
+
+\section{RN01 - Gestão de Catálogo e Produtos}
+
+\subsection{Propriedade de Produtos}
+
+\begin{enumerate}
+    \item Um produto está sempre associado a um \textbf{Fornecedor} (ou à própria loja, caso seja gerido internamente);
+    \item Um fornecedor só pode \textbf{editar ou eliminar} os seus próprios produtos;
+    \item Administradores e funcionários podem gerir qualquer produto no sistema.
+\end{enumerate}
+
+\subsection{Aprovação de Produtos}
+
+\begin{enumerate}
+    \item Produtos inseridos por fornecedores entram no sistema com estado \textbf{Inativo (Pendente)};
+    \item Apenas um \textbf{Gestor} ou \textbf{Administrador} pode alterar o estado para \textbf{Ativo}, tornando o produto visível na loja pública;
+    \item Esta regra garante controlo de qualidade e conformidade antes da publicação.
+\end{enumerate}
+
+\subsection{Definição de Preço}
+
+\begin{enumerate}
+    \item O \textbf{preço base} é definido pelo fornecedor aquando da inserção do produto;
+    \item O \textbf{preço final} é calculado aplicando uma \textbf{margem de lucro} definida pelo administrador ou funcionário;
+    \item A fórmula aplicada é: $PrecoFinal = PrecoBase \times (1 + MargemLucro/100)$;
+    \item A margem de lucro é a percentagem que a plataforma ganha em cada venda.
+\end{enumerate}
+
+\subsection{Imagens de Produtos}
+
+\begin{enumerate}
+    \item Todo o produto deve ter pelo menos uma imagem associada para ser listado na loja pública;
+    \item Produtos sem imagem só são visíveis na área de gestão.
+\end{enumerate}
+
+\section{RN02 - Integridade de Dados}
+
+\subsection{Eliminação Segura (Soft Delete)}
+
+\begin{enumerate}
+    \item \textbf{Não é permitido eliminar fisicamente} (DELETE) categorias, produtos ou modos de entrega que já tenham sido utilizados em encomendas passadas;
+    \item O sistema impede a ação e sugere a \textbf{Inativação} (Soft Delete) através do campo \texttt{Ativo = false};
+    \item Esta regra preserva o histórico de encomendas e garante a integridade referencial.
+\end{enumerate}
+
+\subsection{Histórico de Preços}
+
+\begin{enumerate}
+    \item O valor de um produto numa encomenda deve ser o \textbf{valor no momento da compra}, e não o valor atual do catálogo;
+    \item A tabela \texttt{DetalheEncomenda} guarda uma cópia do \texttt{PrecoUnitario};
+    \item Alterações posteriores ao preço do produto não afetam encomendas existentes.
+\end{enumerate}
+
+\section{RN03 - Gestão de Encomendas e Stock}
+
+\subsection{Estados da Encomenda}
+
+Uma encomenda segue um fluxo estrito de estados:
+
+\begin{center}
+\textbf{Pendente} $\rightarrow$ \textbf{Paga} $\rightarrow$ \textbf{Expedida} $\rightarrow$ \textbf{Entregue}
+\end{center}
+
+Alternativamente, uma encomenda pode ser \textbf{Cancelada} a partir de qualquer estado (exceto Entregue).
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Estado} & \textbf{Descrição} \\
+\hline
+Pendente & Encomenda criada, aguardando pagamento \\
+\hline
+Paga & Pagamento confirmado, aguardando expedição \\
+\hline
+Expedida & Produtos enviados ao cliente \\
+\hline
+Entregue & Cliente confirmou receção \\
+\hline
+Cancelada & Encomenda cancelada (com reposição de stock se aplicável) \\
+\hline
+\end{tabularx}
+\caption{Estados possíveis de uma encomenda}
+\end{table}
+
+\subsection{Movimentação de Stock}
+
+\begin{enumerate}
+    \item O stock do produto é \textbf{decrementado apenas} quando a encomenda passa para o estado \textbf{Expedida};
+    \item Se uma encomenda expedida for \textbf{Cancelada}, o stock deve ser \textbf{reposto automaticamente};
+    \item O sistema \textbf{não permite a expedição} se o stock for insuficiente ($Stock < QuantidadeEncomendada$);
+    \item Esta abordagem evita reservas de stock em encomendas que podem nunca ser pagas.
+\end{enumerate}
+
+\subsection{Custos de Envio}
+
+\begin{enumerate}
+    \item Ao total dos produtos deve ser somado o \textbf{custo do Modo de Entrega} selecionado;
+    \item O custo de entrega é guardado na encomenda para preservar o valor histórico;
+    \item O total da encomenda é calculado como: $Total = \sum(PrecoUnitario \times Quantidade) + CustoEntrega$
+\end{enumerate}
+
+\section{RN04 - Gestão de Utilizadores}
+
+\subsection{Auto-preservação}
+
+\begin{enumerate}
+    \item Um utilizador \textbf{não pode alterar o seu próprio Role} (ex: um Admin não pode despromover-se a si próprio acidentalmente);
+    \item Um utilizador \textbf{não pode desativar ou eliminar a sua própria conta};
+    \item Estas regras previnem situações de bloqueio do sistema.
+\end{enumerate}
+
+\subsection{Hierarquia de Permissões}
+
+\begin{enumerate}
+    \item Apenas \textbf{Administradores} podem gerir utilizadores do tipo Funcionário;
+    \item Administradores e Funcionários podem gerir utilizadores do tipo Cliente e Fornecedor;
+    \item Apenas Administradores e Funcionários podem alterar o estado de utilizadores de ``Pendente'' para ``Ativo''.
+\end{enumerate}
+
+\subsection{Bloqueio de Utilizadores}
+
+\begin{enumerate}
+    \item O Administrador pode \textbf{bloquear o acesso} (Login) a qualquer utilizador, exceto a si próprio;
+    \item O bloqueio não apaga os dados históricos do utilizador;
+    \item Utilizadores bloqueados mantêm o seu histórico de encomendas e produtos.
+\end{enumerate}
+
+\section{RN05 - Perfis de Acesso por Aplicação}
+
+\subsection{Aplicação Frontend}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Perfil} & \textbf{Permissões} \\
+\hline
+Anónimo & Visualizar produtos, adicionar ao carrinho (sem finalizar compra) \\
+\hline
+Cliente & Tudo do Anónimo + Finalizar compra, histórico de compras \\
+\hline
+Fornecedor & Inserir, editar e gerir os seus produtos \\
+\hline
+Admin/Funcionário & Sem funcionalidades específicas no Frontend \\
+\hline
+\end{tabularx}
+\caption{Permissões no Frontend}
+\end{table}
+
+\subsection{Aplicação de Gestão de Loja}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Perfil} & \textbf{Permissões} \\
+\hline
+Anónimo/Cliente/Fornecedor & Sem acesso \\
+\hline
+Funcionário & Gestão de produtos, categorias, encomendas e clientes \\
+\hline
+Admin & Tudo do Funcionário + Gestão de funcionários \\
+\hline
+\end{tabularx}
+\caption{Permissões na Gestão de Loja}
+\end{table}

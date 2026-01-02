@@ -1,0 +1,270 @@
+\chapter{Modelo de Dados}
+
+Este capítulo apresenta o modelo de dados utilizado na aplicação, incluindo o Modelo Entidade-Relacionamento (MER) e a descrição detalhada de cada entidade.
+
+\section{Modelo Entidade-Relacionamento}
+
+O modelo de dados foi concebido para suportar todas as funcionalidades da plataforma MyCOLL, incluindo a gestão de produtos, categorias, utilizadores, encomendas e modos de entrega.
+
+% Se tiver uma imagem do MER, descomente a linha abaixo:
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\textwidth]{imgs/mer.png}
+%     \caption{Modelo Entidade-Relacionamento}
+% \end{figure}
+
+\section{Entidades Principais}
+
+\subsection{ApplicationUser}
+
+Extensão da classe \texttt{IdentityUser} do Identity Framework, representa os utilizadores do sistema.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Campo} & \textbf{Tipo} & \textbf{Descrição} \\
+\hline
+Id & string & Identificador único (herdado do Identity) \\
+\hline
+Email & string & Email do utilizador \\
+\hline
+UserName & string & Nome de utilizador \\
+\hline
+DataCriacao & DateTime & Data de criação da conta \\
+\hline
+DataAtualizacao & DateTime? & Data da última atualização \\
+\hline
+\end{tabularx}
+\caption{Campos da entidade ApplicationUser}
+\end{table}
+
+Os roles disponíveis são: \texttt{Admin}, \texttt{Funcionario}, \texttt{Fornecedor} e \texttt{Cliente}.
+
+\subsection{Categoria}
+
+Representa as categorias e subcategorias de produtos. Suporta hierarquia através de auto-relacionamento.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Campo} & \textbf{Tipo} & \textbf{Descrição} \\
+\hline
+Id & int & Identificador único \\
+\hline
+Nome & string(100) & Nome da categoria \\
+\hline
+Descricao & string(255)? & Descrição opcional \\
+\hline
+ImagemUrl & string(300)? & URL da imagem da categoria \\
+\hline
+Ativa & bool & Indica se a categoria está ativa \\
+\hline
+DataCriacao & DateTime & Data de criação \\
+\hline
+DataAtualizacao & DateTime? & Data da última atualização \\
+\hline
+CategoriaPaiId & int? & ID da categoria pai (para subcategorias) \\
+\hline
+\end{tabularx}
+\caption{Campos da entidade Categoria}
+\end{table}
+
+\textbf{Relações:}
+\begin{itemize}
+    \item Uma categoria pode ter várias \textbf{subcategorias} (auto-relacionamento);
+    \item Uma categoria contém vários \textbf{produtos}.
+\end{itemize}
+
+\subsection{Produto}
+
+Representa os colecionáveis e complementos disponíveis na plataforma.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Campo} & \textbf{Tipo} & \textbf{Descrição} \\
+\hline
+Id & int & Identificador único \\
+\hline
+Nome & string(120) & Nome do produto \\
+\hline
+Descricao & string(500)? & Descrição do produto \\
+\hline
+PrecoBase & decimal(18,2) & Preço definido pelo fornecedor \\
+\hline
+MargemLucro & decimal(18,2) & Percentagem de lucro da plataforma (0-100) \\
+\hline
+Preco & decimal(18,2) & Preço final de venda \\
+\hline
+Stock & int & Quantidade disponível em stock \\
+\hline
+Ativo & bool & Indica se o produto está ativo/visível \\
+\hline
+CategoriaId & int & ID da categoria \\
+\hline
+ModoEntregaId & int & ID do modo de entrega \\
+\hline
+FornecedorId & string? & ID do fornecedor (ApplicationUser) \\
+\hline
+ImagemUrl & string(300)? & URL da imagem do produto \\
+\hline
+DataCriacao & DateTime & Data de criação \\
+\hline
+DataAtualizacao & DateTime? & Data da última atualização \\
+\hline
+\end{tabularx}
+\caption{Campos da entidade Produto}
+\end{table}
+
+\textbf{Relações:}
+\begin{itemize}
+    \item Um produto pertence a uma \textbf{categoria};
+    \item Um produto tem um \textbf{modo de entrega} associado;
+    \item Um produto pode ter um \textbf{fornecedor} (ApplicationUser).
+\end{itemize}
+
+\textbf{Cálculo do Preço Final:}
+O preço final é calculado aplicando a margem de lucro ao preço base:
+$$Preco = PrecoBase \times (1 + \frac{MargemLucro}{100})$$
+
+\subsection{ModoEntrega}
+
+Representa os métodos de envio disponíveis para os produtos.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Campo} & \textbf{Tipo} & \textbf{Descrição} \\
+\hline
+Id & int & Identificador único \\
+\hline
+Nome & string(100) & Nome do modo de entrega \\
+\hline
+Descricao & string(250)? & Descrição opcional \\
+\hline
+CustoBase & decimal(10,2) & Custo do envio \\
+\hline
+PrazoEstimadoDias & int & Prazo estimado de entrega em dias \\
+\hline
+Ativo & bool & Indica se o modo está ativo \\
+\hline
+DataCriacao & DateTime & Data de criação \\
+\hline
+DataAtualizacao & DateTime? & Data da última atualização \\
+\hline
+\end{tabularx}
+\caption{Campos da entidade ModoEntrega}
+\end{table}
+
+\subsection{Encomenda}
+
+Representa uma compra efetuada por um cliente.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Campo} & \textbf{Tipo} & \textbf{Descrição} \\
+\hline
+Id & int & Identificador único \\
+\hline
+ClienteId & string & ID do cliente (ApplicationUser) \\
+\hline
+DataEncomenda & DateTime & Data da encomenda \\
+\hline
+Total & decimal(10,2) & Valor total da encomenda \\
+\hline
+Estado & EstadoEncomenda & Estado atual da encomenda \\
+\hline
+MoradaEnvio & string & Morada de envio (snapshot) \\
+\hline
+MetodoEntregaNome & string & Nome do método de entrega (snapshot) \\
+\hline
+CustoEntrega & decimal(10,2) & Custo de entrega \\
+\hline
+\end{tabularx}
+\caption{Campos da entidade Encomenda}
+\end{table}
+
+\textbf{Estados da Encomenda (EstadoEncomenda):}
+\begin{itemize}
+    \item \texttt{Pendente} - Encomenda criada, aguardando pagamento
+    \item \texttt{Paga} - Pagamento confirmado
+    \item \texttt{Expedida} - Produtos enviados
+    \item \texttt{Entregue} - Entrega confirmada
+    \item \texttt{Cancelada} - Encomenda cancelada
+\end{itemize}
+
+\subsection{DetalheEncomenda}
+
+Representa cada item de uma encomenda (relação N:M entre Encomenda e Produto).
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Campo} & \textbf{Tipo} & \textbf{Descrição} \\
+\hline
+Id & int & Identificador único \\
+\hline
+EncomendaId & int & ID da encomenda \\
+\hline
+ProdutoId & int & ID do produto \\
+\hline
+Quantidade & int & Quantidade comprada \\
+\hline
+PrecoUnitario & decimal(10,2) & Preço unitário no momento da compra \\
+\hline
+\end{tabularx}
+\caption{Campos da entidade DetalheEncomenda}
+\end{table}
+
+O campo \texttt{PrecoUnitario} guarda o preço no momento da compra, garantindo que alterações futuras no preço do produto não afetam encomendas passadas.
+
+\subsection{LogEntry}
+
+Representa entradas de log para auditoria do sistema.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Campo} & \textbf{Tipo} & \textbf{Descrição} \\
+\hline
+Id & int & Identificador único \\
+\hline
+Timestamp & DateTime & Data e hora do evento \\
+\hline
+Acao & string & Tipo de ação realizada \\
+\hline
+Descricao & string & Descrição detalhada \\
+\hline
+UserId & string? & ID do utilizador que realizou a ação \\
+\hline
+\end{tabularx}
+\caption{Campos da entidade LogEntry}
+\end{table}
+
+\section{Restrições de Integridade}
+
+Foram implementadas as seguintes restrições ao nível da base de dados através do Entity Framework:
+
+\begin{enumerate}
+    \item \textbf{DeleteBehavior.Restrict} na relação Produto-Categoria: Impede a eliminação de uma categoria que contenha produtos;
+    \item \textbf{DeleteBehavior.Restrict} na relação DetalheEncomenda-Produto: Impede a eliminação de um produto que já tenha sido encomendado;
+    \item \textbf{Precisão decimal}: Todos os campos monetários utilizam \texttt{decimal(18,2)} ou \texttt{decimal(10,2)} para garantir precisão nos cálculos financeiros.
+\end{enumerate}
+
+\section{Migrações}
+
+A base de dados foi criada utilizando o sistema de migrações do Entity Framework Core. As principais migrações são:
+
+\begin{itemize}
+    \item \texttt{InitialFull} - Criação inicial das tabelas
+    \item \texttt{AddUserTimestamps} - Adição de campos de data nos utilizadores
+    \item \texttt{AddLogs} - Adição da tabela de logs
+\end{itemize}

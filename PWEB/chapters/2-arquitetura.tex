@@ -1,0 +1,131 @@
+\chapter{Arquitetura}
+
+Este capítulo descreve a arquitetura da solução desenvolvida, apresentando os diferentes componentes e a forma como interagem entre si.
+
+\section{Visão Geral}
+
+A solução MyCOLL é composta por quatro aplicações principais que partilham uma base de dados comum:
+
+\begin{enumerate}
+    \item \textbf{MyCOLL (Gestão de Loja)} - Aplicação Blazor Web Server para administração;
+    \item \textbf{MyCOLL.API} - API RESTful para comunicação com os frontends;
+    \item \textbf{MyCOLL.Frontend} - Aplicação MAUI Blazor Hybrid para dispositivos nativos (Windows, Android, iOS, macOS, Tizen);
+    \item \textbf{MyCOLL.StoreHost} - Aplicação Blazor Server para acesso Web à loja pública.
+\end{enumerate}
+
+Adicionalmente, foi desenvolvida uma biblioteca partilhada:
+\begin{itemize}
+    \item \textbf{MyCOLL.Razor (RCL)} - Razor Class Library com componentes UI partilhados entre as aplicações frontend (StoreHost e Frontend MAUI).
+\end{itemize}
+
+\section{Estrutura da Solução}
+
+A solução Visual Studio está organizada nos seguintes projetos:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Projeto} & \textbf{Descrição} \\
+\hline
+MyCOLL & Aplicação de Gestão de Loja (Blazor Web Server) \\
+\hline
+MyCOLL.API & API RESTful com autenticação JWT \\
+\hline
+MyCOLL.Frontend & Aplicação MAUI Blazor Hybrid (Windows, Android, iOS, macOS, Tizen) \\
+\hline
+MyCOLL.StoreHost & Loja pública para Web (Blazor Server) \\
+\hline
+MyCOLL.Razor & Biblioteca de componentes Razor partilhados (RCL) \\
+\hline
+\end{tabularx}
+\caption{Projetos da solução MyCOLL}
+\end{table}
+
+\section{Arquitetura de Comunicação}
+
+\subsection{Aplicação de Gestão de Loja}
+
+A aplicação de Gestão de Loja (\texttt{MyCOLL}) comunica \textbf{diretamente} com a base de dados através do Entity Framework Core. Esta abordagem foi escolhida porque:
+
+\begin{itemize}
+    \item É uma aplicação de uso interno, executada apenas por administradores e funcionários;
+    \item Não necessita de exposição pública através de API;
+    \item Oferece maior desempenho ao eliminar a camada de comunicação HTTP.
+\end{itemize}
+
+A arquitetura segue o padrão de \textbf{Services}, onde cada entidade possui um serviço dedicado:
+
+\begin{itemize}
+    \item \texttt{CategoriaService} - Gestão de categorias
+    \item \texttt{ProdutoService} - Gestão de produtos
+    \item \texttt{EncomendaService} - Gestão de encomendas
+    \item \texttt{ModoEntregaService} - Gestão de modos de entrega
+    \item \texttt{UserAdministrationService} - Gestão de utilizadores
+    \item \texttt{LogService} - Sistema de logs
+\end{itemize}
+
+\subsection{Aplicações Frontend e API}
+
+As aplicações Frontend (\texttt{MyCOLL.Frontend} para dispositivos nativos e \texttt{MyCOLL.StoreHost} para Web) comunicam com a base de dados \textbf{exclusivamente através da API RESTful} (\texttt{MyCOLL.API}). Esta separação garante:
+
+\begin{itemize}
+    \item Segurança - A base de dados não é exposta diretamente;
+    \item Controlo de acesso - Autenticação via JWT;
+    \item Escalabilidade - A API pode ser hospedada independentemente.
+\end{itemize}
+
+A API implementa o padrão \textbf{Repository}, com os seguintes componentes:
+
+\begin{itemize}
+    \item \texttt{CategoriaController} / \texttt{ICategoriaRepository}
+    \item \texttt{ProdutoController} / \texttt{IProdutoRepository}
+    \item \texttt{EncomendaController} / \texttt{IEncomendaRepository}
+    \item \texttt{ModoEntregaController} / \texttt{IModoEntregaRepository}
+    \item \texttt{AuthController} - Autenticação e registo
+    \item \texttt{UploadController} - Upload de imagens
+\end{itemize}
+
+\section{Autenticação e Autorização}
+
+\subsection{Identity Framework}
+
+Todas as aplicações utilizam o \textbf{.NET Identity Framework} para gestão de utilizadores. O sistema suporta os seguintes perfis (roles):
+
+\begin{itemize}
+    \item \textbf{Admin} - Acesso total à aplicação de Gestão de Loja;
+    \item \textbf{Funcionario} - Acesso à Gestão de Loja com algumas restrições;
+    \item \textbf{Fornecedor} - Pode inserir e gerir os seus produtos no Frontend;
+    \item \textbf{Cliente} - Pode efetuar compras no Frontend.
+\end{itemize}
+
+\subsection{JWT (JSON Web Tokens)}
+
+A comunicação entre o Frontend e a API é protegida por \textbf{JWT}. O fluxo de autenticação é:
+
+\begin{enumerate}
+    \item O utilizador faz login através do Frontend;
+    \item O Frontend envia as credenciais para o \texttt{AuthController} da API;
+    \item A API valida as credenciais e gera um token JWT;
+    \item O token é armazenado no Frontend e enviado em cada pedido subsequente;
+    \item A API valida o token e autoriza o acesso aos recursos.
+\end{enumerate}
+
+\section{Razor Class Library (RCL)}
+
+A biblioteca \texttt{MyCOLL.Razor} contém componentes UI partilhados entre as diferentes aplicações frontend:
+
+\begin{itemize}
+    \item \texttt{StoreFront.razor} - Página principal da loja
+    \item \texttt{CategorySlider.razor} - Slider de categorias
+    \item \texttt{ProductCard.razor} - Cartão de produto
+    \item \texttt{ProductDetailModal.razor} - Modal de detalhes do produto
+    \item \texttt{CartDrawer.razor} - Drawer do carrinho de compras
+    \item \texttt{RusticNavbar.razor} - Barra de navegação
+\end{itemize}
+
+Esta abordagem permite que o mesmo código de UI seja utilizado tanto na aplicação Web (\texttt{MyCOLL.StoreHost}) como na aplicação MAUI (\texttt{MyCOLL.Frontend}), garantindo consistência visual e reduzindo duplicação de código.
+
+\section{Comunicação em Desenvolvimento}
+
+Durante o desenvolvimento, a comunicação entre as aplicações Frontend (MAUI e StoreHost) e a API é realizada através de \textbf{Dev Tunnels}, conforme especificado no enunciado. Esta ferramenta permite expor a API local para dispositivos externos, facilitando os testes em dispositivos móveis reais e no browser.
